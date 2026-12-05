@@ -21,18 +21,33 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0b17;paddi
 .map{width:100%;height:auto;display:block;margin:6px 0}.t{cursor:pointer}.t rect{stroke:transparent;stroke-width:2.5}.t.hot rect{stroke:var(--rose)}.t.sel rect{stroke:var(--gold)}.ti{fill:#fff;font:700 15px Georgia,serif;text-anchor:middle}.tl{fill:#efe6ff;font:8px system-ui;text-anchor:middle}.om{fill:var(--mut);font:11px system-ui}
 .det{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:12px;margin:8px 0;min-height:76px}.det i{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 19px Georgia,serif;font-style:normal;border:2px solid var(--gold)}.det small{color:var(--mut)}.leg{font-size:12px;color:var(--mut)}.leg b{color:var(--rose)}
 .rg{cursor:pointer}.rg .d{stroke:#14101f;stroke-width:.35}.rg.sel .d{fill:var(--gold)}.ol{fill:none;stroke:#f6efe4;stroke-opacity:.85;stroke-width:1.1;pointer-events:none;stroke-linejoin:round}.ol.hot{stroke:var(--rose);stroke-opacity:1;stroke-width:1.8}.ol.sel{stroke:var(--gold);stroke-opacity:1;stroke-width:2.2}.bx{fill:#1a1429;stroke:#3a2d55}.rg.hot .bx{stroke:var(--rose)}.rg.sel .bx{stroke:var(--gold)}
+.rg.out .d,.rg.out .bx{fill:#2b2638}.rg.out .tl{fill:#7d7690}.rg.out.sel .d,.rg.out.sel .bx{fill:#4a4560}.rg.out{opacity:.8}
 </style></head><body>
 <header><h1>👑 Pronos Miss France 2027</h1><p>Élection le 12 décembre 2026 · Futuroscope · TF1</p></header>
 <main id="app"></main><div id="bar"></div>
 <nav id="nav"></nav>
 <script>
 // ====== CONFIG ======
-const API="https://script.google.com/macros/s/AKfycby0DkFuLqy4mb9dNG6-CXlkXQdpnCPJ3rcPzxd16mZfZorbV3JHAgQ5W9ordIU2nGmf/exec"; // URL du Web App Google Apps Script (vide = mode démo local)
+const API=""; // URL du Web App Google Apps Script (vide = mode démo local)
 const NEED={1:15,2:5,3:3}, PTS3=[5,3,2];
 const C=[["Chiara Blazevic","Alsace"],["Solène Videau","Aquitaine"],["Lina Berthelier","Auvergne"],["Margot Ferré-Bernard","Bretagne"],["Ilona Perrot","Bourgogne"],["Justine Bourrelier","Centre-Val de Loire"],["Céline Leduc","Champagne-Ardenne"],["Satine Nomary","Corse"],["May Haoues","Côte d'Azur"],["Emma Ninot","Franche-Comté"],["Sandra Justine","Guyane"],["Julia Désirée","Guadeloupe"],["Camilla Alash","Île-de-France"],["Candice Gauch","Languedoc"],["Élise Escuriol","Limousin"],["Léane Froment","Lorraine"],["Maureen-Alycia Lucea-Merlin","Martinique"],["Emma Saïd Issouf","Mayotte"],["Carla Rachail","Midi-Pyrénées"],["Lana Prost","Nouvelle-Calédonie"],["Shana Mendes","Nord-Pas-de-Calais"],["Pauline Gourlez","Normandie"],["Maëlle Hamon","Pays de la Loire"],["Marie Villez","Picardie"],["Mandy Goudal","Poitou-Charentes"],["Ophélie Vitalbo","Provence"],["Laetitia Roguet","Réunion"],["Julia Grid-Costantino","Rhône-Alpes"],["Juliette Gauthier","Roussillon"],["Naïla Parotte","St-Martin / St-Barth"],["Leia Diard","Tahiti"]];
 // Photos (optionnel) : "Nom exact":"https://url-de-la-photo.jpg". Sans entrée, le monogramme s'affiche.
 const PHOTOS={
- // "Chiara Blazevic":"photos/chiara.jpg",
+	"Naïla Parotte":"https://static1.ozap.com/uploads/f8/3a/b0/8b/27ac9d143987e82a-580x0-1.jpg",
+	"Leia Diard":"https://static1.ozap.com/uploads/12/57/7e/e2/1116c0bf2fc2ceb7-580x0-1.jpg",
+	"Chiara Blazevic":"https://static1.ozap.com/uploads/19/5a/f3/f5/c3b21f550937af2e-580x0-1.jpg",
+	"Satine Nomary":"https://static1.ozap.com/uploads/45/6b/c4/80/a7cba1af34ca7773-580x0-1.jpg",
+	"Maëlle Hamon":"https://static1.ozap.com/uploads/05/6f/5e/f6/0209edfa5169039c-580x0-1.jpg",
+	"Laëtitia Roguet":"https://static1.ozap.com/uploads/c6/eb/6a/15/cc98bb24e085c3ef-580x0-1.jpg",
+	"Élise Escuriol":"https://static1.ozap.com/uploads/5d/75/27/2a/e9bf4929fda0e9ca-580x0-1.jpg",
+	"Justine Bourrelier":"https://static1.ozap.com/uploads/1e/24/cf/ac/a6ff93b3af223f7d-580x0-1.jpg",
+	"Céline Leduc":"https://static1.ozap.com/uploads/3d/6a/db/9e/e886986d06648e74-580x0-1.jpg",
+	"May Haoues":"https://static1.ozap.com/uploads/f4/da/54/bb/91ff715c258dc9f0-580x0-1.jpg",
+	"Juliette Gauthier":"https://static1.ozap.com/uploads/aa/dc/d6/0f/c140337b82c64bb8-580x0-1.jpg",
+	"Lina Berthelier":"https://static1.ozap.com/uploads/2e/e2/4b/d5/88bb7f34890e141e-580x0-1.jpg",
+	"Ilona Perrot":"https://static1.ozap.com/uploads/44/5f/3f/44/4f67826e9cfdf1ec-580x0-1.jpg",
+	"Solène Videau":"https://static1.ozap.com/uploads/a2/7c/0e/bd/90b93464967226b7-580x0-1.jpg",
+	"Carla Rachail":"https://static1.ozap.com/uploads/15/4d/fb/7a/da8e32cdb8b5df7e-580x0-1.jpg"
 };
 // ====== ÉTAT ======
 const $=s=>document.querySelector(s);
@@ -76,11 +91,11 @@ const OL={"0": "M299 71.8L298 72.5L296.1 71.4L293.2 72.2L292.5 71.3L291.1 70.7L2
 const DEPT={"0": "Bas-Rhin, Haut-Rhin", "1": "Dordogne, Gironde, Landes, Lot-et-Garonne, Pyrénées-Atlantiques", "2": "Allier, Cantal, Haute-Loire, Puy-de-Dôme", "3": "Côtes-d'Armor, Finistère, Ille-et-Vilaine, Morbihan", "4": "Côte-d'Or, Nièvre, Saône-et-Loire, Yonne", "5": "Cher, Eure-et-Loir, Indre, Indre-et-Loire, Loir-et-Cher, Loiret", "6": "Ardennes, Aube, Marne, Haute-Marne", "7": "Corse-du-Sud, Haute-Corse", "8": "Alpes-Maritimes, Var", "9": "Doubs, Jura, Haute-Saône, Territoire de Belfort", "12": "Paris, Seine-et-Marne, Yvelines, Essonne, Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne, Val-d'Oise", "13": "Aude, Gard, Hérault, Lozère", "14": "Corrèze, Creuse, Haute-Vienne", "15": "Meurthe-et-Moselle, Meuse, Moselle, Vosges", "18": "Ariège, Aveyron, Haute-Garonne, Gers, Lot, Hautes-Pyrénées, Tarn, Tarn-et-Garonne", "20": "Nord, Pas-de-Calais", "21": "Calvados, Eure, Manche, Orne, Seine-Maritime", "22": "Loire-Atlantique, Maine-et-Loire, Mayenne, Sarthe, Vendée", "23": "Aisne, Oise, Somme", "24": "Charente, Charente-Maritime, Deux-Sèvres, Vienne", "25": "Alpes-de-Haute-Provence, Hautes-Alpes, Bouches-du-Rhône, Vaucluse", "27": "Ain, Ardèche, Drôme, Isère, Loire, Rhône, Savoie, Haute-Savoie", "28": "Pyrénées-Orientales", "11": "Guadeloupe", "16": "Martinique", "10": "Guyane", "26": "La Réunion", "17": "Mayotte", "29": "Saint-Martin, Saint-Barthélemy", "19": "Nouvelle-Calédonie", "30": "Polynésie française"};
 function home(){
   const r=S.data.results,L=r[3]||r[2]||r[1]||[],m=S.m,p=ph(),u=m!=null&&PHOTOS[C[m][0]];
-  const cl=i=>(S.m===+i?" sel":"")+(L.includes(+i)?" hot":"");
-  const det=m==null?`<div class="det"><span>👆 Touche une région (ou un département) pour découvrir sa miss.</span></div>`:`<div class="det">${u?`<i style="background:url('${esc(u)}') center/cover"></i>`:`<i style="background:hsl(${m*37%360} 45% 38%)">${ini(C[m][0])}</i>`}<div><b>${C[m][0]}</b><br><small>Miss ${C[m][1]} 2026 · ${TOWN[m]}<br>${DEPT[m]}</small></div></div>`;
+  const cl=i=>(S.m===+i?" sel":"")+(L.length?(L.includes(+i)?" hot":" out"):"");
+  const det=m==null?`<div class="det"><span>👆 Touche une région (ou un département) pour découvrir sa miss.</span></div>`:`<div class="det">${u?`<i style="background:url('${esc(u)}') center/cover"></i>`:`<i style="background:hsl(${m*37%360} 45% 38%)">${ini(C[m][0])}</i>`}<div><b>${C[m][0]}</b><br><small>Miss ${C[m][1]} 2026 · ${TOWN[m]}<br>${DEPT[m]}${L.length?(L.includes(m)?"<br>✅ Encore en lice":"<br>❌ Éliminée"):""}</small></div></div>`;
   return `<section><h2>Les 31 prétendantes</h2><p>${p>3?"L'élection est terminée.":"Phase en cours : "+p+" sur 3."}</p>
 <svg class="map" viewBox="0 0 345 ${MAPH}" role="img" aria-label="Carte des Miss régionales">${Object.keys(REG).map(i=>`<g class="rg${cl(i)}" data-m="${i}" style="fill:hsl(${i*37%360} 35% 34%)">${REG[i]}</g>`).join("")}${Object.keys(OL).map(i=>`<path class="ol${cl(i)}" d="${OL[i]}"/>`).join("")}</svg>
-${det}<div class="leg"><b>▮</b> contour rose = miss encore en lice</div>
+${det}<div class="leg"><b>▮</b> contour rose = miss encore en lice · gris = région éliminée</div>
 <button class="go" data-t="play" style="margin-top:12px">${S.user?"Faire mon pronostic":"Je participe 👑"}</button></section>`}
 function rank(){
   const L=Object.entries(S.data.players).map(([n,pl])=>[n,score(pl)]).sort((a,b)=>b[1]-a[1]),d=ph()-1;
