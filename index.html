@@ -27,6 +27,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0b17;paddi
 .li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer}.li i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 16px Georgia,serif;font-style:normal;border:2px solid var(--gold)}.li div{flex:1;min-width:0}.li small{display:block;color:var(--mut)}.li.out{opacity:.45;filter:grayscale(1)}.li span{font-size:12px;white-space:nowrap}
 #modal{display:none;position:fixed;inset:0;z-index:50;background:#000d;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center}#modal.on{display:flex}#modal img{max-width:100%;max-height:70vh;border-radius:16px;border:2px solid var(--gold)}#modal .big{width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;display:grid;place-items:center;font:700 80px Georgia,serif;border:3px solid var(--gold)}#modal b{font:600 22px Georgia,serif;margin-top:14px;color:var(--gold)}#modal small{color:var(--mut)}#modal .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:0;border:0;color:#fff;font-size:28px}
 .c.pv{border-color:#6b5a8e}.c.pv.on{border-color:var(--gold)}.pvb{position:absolute;top:6px;left:6px;font-size:10px;text-decoration:none;color:var(--gold);background:#14101fcc;border:1px solid var(--gold);border-radius:8px;padding:1px 6px}
+.chips span.ok{border:1px solid #6fcf97}.chips span.ko{opacity:.55}
 </style></head><body>
 <header><h1>👑 Pronos Miss France 2027</h1><p>Élection le 12 décembre 2026 · Futuroscope · TF1</p></header>
 <main id="app"></main><div id="bar"></div>
@@ -126,8 +127,14 @@ function rank(){
   if(!L.length)return `<section><h2>Classement</h2><p>Aucun joueur pour l'instant.</p></section>`;
   const mx=Math.max(1,L[0][1]),o=[1,0,2],h=[.75,1,.6];
   return `<section><h2>Classement</h2><p>${d?"Après la phase "+Math.min(d,3):"Avant le début de l'élection"}</p><div class="pod">${o.map(k=>L[k]?`<div>${esc(L[k][0])}<div class="b" style="height:${40+130*h[k]*(L[k][1]/mx||.3)}px">${["🥇","🥈","🥉"][k]} ${L[k][1]}</div></div>`:"<div></div>").join("")}</div>${L.map((x,i)=>`<div class="row"><span>${i+1}. ${esc(x[0])}</span><b>${x[1]} pts</b></div>`).join("")}</section>`}
-function res(){const r=S.data.results,t=["15 qualifiées","Top 5","Podium"];
-  return `<section><h2>Résultats officiels</h2>${[1,2,3].map(p=>`<p>${p}. ${t[p-1]}</p><div class="chips">${r[p]?r[p].map((i,k)=>`<span class="g">${p==3?["🥇","🥈","🥉"][k]+" ":""}${C[i][0]}</span>`).join(""):"<span>En attente…</span>"}</div>`).join("")}</section>`}
+function res(){const r=S.data.results,t=["15 qualifiées","Top 5","Podium"],mk=!!S.user,me=S.data.players[S.user]||{};
+  const leg=mk?`<p class="leg">✅ tu l'avais choisie · ➖ tu ne l'avais pas choisie · 🎯 bonne place (podium)</p>`:"";
+  return `<section><h2>Résultats officiels</h2>${leg}${[1,2,3].map(p=>{const R=r[p],pk=me[p]||[];
+    if(!R)return `<p>${p}. ${t[p-1]}</p><div class="chips"><span>En attente…</span></div>`;
+    const chips=R.map((i,k)=>{const ok=pk.includes(i),ex=p==3&&pk[k]===i;
+      return `<span class="${mk?(ok?"ok":"ko"):"g"}">${p==3?["🥇","🥈","🥉"][k]+" ":""}${mk?(ok?"✅ ":"➖ "):""}${C[i][0]}${ex?" 🎯":""}</span>`}).join("");
+    const miss=pk.filter(i=>!R.includes(i));
+    return `<p>${p}. ${t[p-1]}${mk?(pk.length?` · ${R.filter(i=>pk.includes(i)).length}/${R.length} trouvées`:" · tu n'as pas joué cette phase"):""}</p><div class="chips">${chips}</div>${miss.length?`<p class="leg">Tes choix non retenus : ${miss.map(i=>C[i][0]).join(", ")}</p>`:""}`}).join("")}</section>`}
 function render(){
   const tabs=[["home","🗺️ Accueil"],["play","🎯 Jouer"],["rank","🏆 Classement"],["res","📋 Résultats"]];if(location.hash=="#admin")tabs.push(["admin","⚙️ Admin"]);
   $("#nav").innerHTML=tabs.map(t=>`<button data-t="${t[0]}" class="${S.tab==t[0]?"on":""}">${t[1]}</button>`).join("");
