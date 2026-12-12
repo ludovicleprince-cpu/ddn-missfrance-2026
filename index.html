@@ -26,6 +26,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0b17;paddi
 .tg{display:flex;gap:6px;margin:8px 0}.tg button{flex:1;padding:9px;border-radius:12px;border:1px solid #4a3d66;background:var(--card);color:var(--mut)}.tg button.on{background:var(--gold);color:#2a1633;font-weight:700}
 .li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer}.li i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 16px Georgia,serif;font-style:normal;border:2px solid var(--gold)}.li div{flex:1;min-width:0}.li small{display:block;color:var(--mut)}.li.out{opacity:.45;filter:grayscale(1)}.li span{font-size:12px;white-space:nowrap}
 #modal{display:none;position:fixed;inset:0;z-index:50;background:#000d;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center}#modal.on{display:flex}#modal img{max-width:100%;max-height:70vh;border-radius:16px;border:2px solid var(--gold)}#modal .big{width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;display:grid;place-items:center;font:700 80px Georgia,serif;border:3px solid var(--gold)}#modal b{font:600 22px Georgia,serif;margin-top:14px;color:var(--gold)}#modal small{color:var(--mut)}#modal .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:0;border:0;color:#fff;font-size:28px}
+.c.pv{border-color:#6b5a8e}.c.pv.on{border-color:var(--gold)}.pvb{position:absolute;top:6px;left:6px;font-size:10px;text-decoration:none;color:var(--gold);background:#14101fcc;border:1px solid var(--gold);border-radius:8px;padding:1px 6px}
 </style></head><body>
 <header><h1>👑 Pronos Miss France 2027</h1><p>Élection le 12 décembre 2026 · Futuroscope · TF1</p></header>
 <main id="app"></main><div id="bar"></div>
@@ -76,31 +77,31 @@ const ini=n=>n.split(/[ -]/).filter(Boolean).slice(0,2).map(w=>w[0]).join("");
 let S={user:localStorage.getItem("u")||"",tab:"home",data:{results:{},players:{}},sel:[],key:""};
 const ph=()=>{const r=S.data.results;return !r[1]?1:!r[2]?2:!r[3]?3:4};
 const mine=p=>(S.data.players[S.user]||{})[p]||[];
-const pool=(p,adm)=>p==1?C.map((_,i)=>i):adm?(S.data.results[p-1]||[]):mine(p-1).filter(i=>(S.data.results[p-1]||[]).includes(i));
+const pool=(p,adm)=>p==1?C.map((_,i)=>i):(S.data.results[p-1]||[]);
 async function api(a,p={}){
   if(!API){let d=JSON.parse(localStorage.getItem("demo")||'{"results":{},"players":{}}');
     if(a=="save"){(d.players[p.user]=d.players[p.user]||{})[p.phase]=p.picks}
     if(a=="results"){d.results[p.phase]=p.picks}
     localStorage.setItem("demo",JSON.stringify(d));return d}
   const r=await fetch(API,{method:"POST",body:JSON.stringify({a,...p})});return r.json()}
-const score=pl=>{const r=S.data.results;let s=0;
-  (pl[1]||[]).forEach(i=>{if((r[1]||[]).includes(i))s+=1});
-  (pl[2]||[]).forEach(i=>{if((r[2]||[]).includes(i))s+=3});
-  (pl[3]||[]).forEach((i,k)=>{const R=r[3]||[];if(R.includes(i))s+=4;if(R[k]===i)s+=PTS3[k]});return s};
+const score=pl=>{const r=S.data.results,R1=r[1]||[],R2=r[2]||[],R3=r[3]||[],p1=pl[1]||[],p2=pl[2]||[],p3=pl[3]||[];let s=0;
+  p1.forEach(i=>{if(R1.includes(i))s+=1});
+  p2.forEach(i=>{if(R2.includes(i))s+=2+(p1.includes(i)?1:0)});
+  p3.forEach((i,k)=>{if(R3.includes(i))s+=1+(p2.includes(i)?1:0)+(p1.includes(i)?2:0);if(R3[k]===i)s+=PTS3[k]});return s};
 // ====== VUES ======
 const avi=(i,p)=>{const u=PHOTOS[C[i][0]],a=p?`data-p="${i}" `:"";return u?`<i ${a}style="background:url('${esc(u)}') center/cover"></i>`:`<i ${a}style="background:hsl(${i*37%360} 45% 38%)">${ini(C[i][0])}</i>`};
 function pop(i){const u=PHOTOS[C[i][0]];$("#modal").innerHTML=`<button class="x">✕</button>${u?`<img src="${esc(u)}" alt="${esc(C[i][0])}">`:`<div class="big" style="background:hsl(${i*37%360} 45% 38%)">${ini(C[i][0])}</div>`}<b>${C[i][0]}</b><small>Miss ${C[i][1]} 2026 · ${TOWN[i]}</small>`;$("#modal").classList.add("on")}
 const card=i=>{const k=S.sel.indexOf(i),p=S.tab=="admin"?ph():ph();
-  const av=avi(i,1);
-  return `<button class="c${k>=0?" on":""}" data-i="${i}">${av}<b>${C[i][0]}</b><small>${C[i][1]}</small>${k>=0?`<em>${p==3?k+1:"✓"}</em>`:""}</button>`};
+  const av=avi(i,1),was=S.tab!="admin"&&p>1&&mine(p-1).includes(i);
+  return `<button class="c${k>=0?" on":""}${was?" pv":""}" data-i="${i}">${was?`<u class="pvb">★ Ton choix</u>`:""}${av}<b>${C[i][0]}</b><small>${C[i][1]}</small>${k>=0?`<em>${p==3?k+1:"✓"}</em>`:""}</button>`};
 const steps=()=>`<div class="steps">${["15 qualifiées","Top 5","Podium"].map((t,i)=>`<u class="${ph()==i+1?"on":ph()>i+1?"ok":""}">${i+1}. ${t}</u>`).join("")}</div>`;
-const hint={1:"Choisis 15 miss : 1 pt par miss réellement qualifiée.",2:"Parmi tes miss encore en lice, choisis ton Top 5 : 3 pts chacune.",3:"Classe ton podium (1ʳᵉ = Miss France) : 4 pts par miss sur le podium, + 6 / 4 / 2 pts si elle est à la bonne place (Miss / 1ʳᵉ / 2ᵉ dauphine). Une Miss France repérée dès la phase 1 rapporte 14 pts !"};
+const hint={1:"Choisis 15 miss : 1 pt par miss réellement qualifiée.",2:"Choisis ton Top 5 parmi les 15 miss encore en lice : 2 pts par bonne miss, +1 pt si tu l'avais déjà choisie en phase 1.",3:"Classe ton podium (1ʳᵉ = Miss France) parmi les 5 miss encore en lice : 1 pt par miss sur le podium, +1 si choisie en phase 2, +2 si choisie en phase 1, puis +6 / +4 / +2 pts si elle est à la bonne place (Miss / 1ʳᵉ / 2ᵉ dauphine). Une Miss France trouvée dès la phase 1 rapporte 14 pts !"};
 function picker(adm){
   const p=ph(),pl=pool(p,adm),need=Math.min(NEED[p],pl.length);
   const key=S.tab+p;if(S.key!=key){S.key=key;S.sel=adm?[]:mine(p).slice()}
   if(!pl.length)return `<section>${steps()}<h2>Phase ${p}</h2><p>Aucune miss disponible pour toi à cette phase. Tu restes au classement !</p></section>`;
   $("#bar").innerHTML=`<div class="bar"><span class="${S.sel.length>need?"w":""}">${S.sel.length}/${need}${S.sel.length>need?" · retire "+(S.sel.length-need):""}</span><button class="go" id="${adm?"pub":"save"}" ${S.sel.length==need?"":"disabled"}>${adm?"Publier les résultats":"Valider mon pronostic"}</button></div>`;
-  return `<section>${steps()}<h2>${adm?"Admin · résultat réel phase "+p:"Phase "+p}</h2><p>${adm?"Sélectionne les miss réellement retenues"+(p==3?" (dans l'ordre du podium)":"")+".":hint[p]+' Tu peux présélectionner davantage de miss, mais il faudra en retirer pour valider.'}</p>${adm?`<input id="pin" type="password" placeholder="Code admin" value="${esc(S.pin||"")}">`:""}<div class="grid">${pool(p,adm).map(card).join("")}</div></section>`}
+  return `<section>${steps()}<h2>${adm?"Admin · résultat réel phase "+p:"Phase "+p}</h2><p>${adm?"Sélectionne les miss réellement retenues"+(p==3?" (dans l'ordre du podium)":"")+".":hint[p]+(p>1?' <b style="color:var(--gold)">★</b> = miss que tu avais choisie à la phase précédente.':'')+' Tu peux présélectionner davantage de miss, mais il faudra en retirer pour valider.'}</p>${adm?`<input id="pin" type="password" placeholder="Code admin" value="${esc(S.pin||"")}">`:""}<div class="grid">${pool(p,adm).map(card).join("")}</div></section>`}
 function play(){
   if(!S.user)return `<section><h2>Bienvenue 👑</h2><p>Choisis un pseudo pour participer.</p><input id="u" maxlength="20" placeholder="Ton pseudo"><button class="go" id="ok">Entrer</button></section>`;
   if(ph()>3)return `<section><h2>Élection terminée 🎉</h2><p>Regarde le classement final !</p></section>`;
