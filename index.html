@@ -28,6 +28,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0b17;paddi
 #modal{display:none;position:fixed;inset:0;z-index:50;background:#000d;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center}#modal.on{display:flex}#modal img{max-width:100%;max-height:70vh;border-radius:16px;border:2px solid var(--gold)}#modal .big{width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;display:grid;place-items:center;font:700 80px Georgia,serif;border:3px solid var(--gold)}#modal b{font:600 22px Georgia,serif;margin-top:14px;color:var(--gold)}#modal small{color:var(--mut)}#modal .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:0;border:0;color:#fff;font-size:28px}
 .c.pv{border-color:#6b5a8e}.c.pv.on{border-color:var(--gold)}.pvb{position:absolute;top:6px;left:6px;font-size:10px;text-decoration:none;color:var(--gold);background:#14101fcc;border:1px solid var(--gold);border-radius:8px;padding:1px 6px}
 .chips span.ok{border:1px solid #6fcf97}.chips span.ko{opacity:.55}
+.me-box{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;margin:6px 0}.row.mine{border:1px solid var(--gold)}.ghost{width:100%;padding:12px;margin:10px 0;border-radius:12px;border:1px solid var(--gold);background:0;color:var(--gold);font-size:15px}.tb{width:100%;border-collapse:collapse;font-size:12px}.tb th,.tb td{padding:6px;border-bottom:1px solid #2d2342;text-align:left;white-space:nowrap}.tb th{color:var(--mut);font-weight:600}.tb td.me{color:var(--gold);font-weight:700}.tb small{color:var(--mut)}.tb tbody tr:first-child td{background:#33264d}.up{color:#6fcf97;font-style:normal}.dn{color:var(--rose);font-style:normal}
 </style></head><body>
 <header><h1>👑 Pronos Miss France 2027</h1><p>Élection le 12 décembre 2026 · Futuroscope · TF1</p></header>
 <main id="app"></main><div id="bar"></div>
@@ -85,7 +86,7 @@ async function api(a,p={}){
     if(a=="results"){d.results[p.phase]=p.picks}
     localStorage.setItem("demo",JSON.stringify(d));return d}
   const r=await fetch(API,{method:"POST",body:JSON.stringify({a,...p})});return r.json()}
-const score=pl=>{const r=S.data.results,R1=r[1]||[],R2=r[2]||[],R3=r[3]||[],p1=pl[1]||[],p2=pl[2]||[],p3=pl[3]||[];let s=0;
+const score=(pl,K=3)=>{const r=S.data.results,g=k=>K>=k?(r[k]||[]):[],R1=g(1),R2=g(2),R3=g(3),p1=pl[1]||[],p2=pl[2]||[],p3=pl[3]||[];let s=0;
   p1.forEach(i=>{if(R1.includes(i))s+=1});
   p2.forEach(i=>{if(R2.includes(i))s+=2+(p1.includes(i)?1:0)});
   p3.forEach((i,k)=>{if(R3.includes(i))s+=1+(p2.includes(i)?1:0)+(p1.includes(i)?2:0);if(R3[k]===i)s+=PTS3[k]});return s};
@@ -123,10 +124,20 @@ ${S.v=="map"?`<svg class="map" viewBox="0 0 345 ${MAPH}" role="img" aria-label="
 ${det}<div class="leg"><b>▮</b> contour rose = miss encore en lice · gris = région éliminée</div>`:list(L)}
 <button class="go" data-t="play" style="margin-top:12px">${S.user?"Faire mon pronostic":"Je participe 👑"}</button></section>`}
 function rank(){
-  const L=Object.entries(S.data.players).map(([n,pl])=>[n,score(pl)]).sort((a,b)=>b[1]-a[1]),d=ph()-1;
-  if(!L.length)return `<section><h2>Classement</h2><p>Aucun joueur pour l'instant.</p></section>`;
-  const mx=Math.max(1,L[0][1]),o=[1,0,2],h=[.75,1,.6];
-  return `<section><h2>Classement</h2><p>${d?"Après la phase "+Math.min(d,3):"Avant le début de l'élection"}</p><div class="pod">${o.map(k=>L[k]?`<div>${esc(L[k][0])}<div class="b" style="height:${40+130*h[k]*(L[k][1]/mx||.3)}px">${["🥇","🥈","🥉"][k]} ${L[k][1]}</div></div>`:"<div></div>").join("")}</div>${L.map((x,i)=>`<div class="row"><span>${i+1}. ${esc(x[0])}</span><b>${x[1]} pts</b></div>`).join("")}</section>`}
+  const P=Object.entries(S.data.players),d=ph()-1;
+  if(!P.length)return `<section><h2>Classement</h2><p>Aucun joueur pour l'instant.</p></section>`;
+  const order=K=>P.map(([n,pl])=>[n,score(pl,K)]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const L=order(3),mx=Math.max(1,L[0][1]),o=[1,0,2],h=[.75,1,.6],pos=L.findIndex(x=>x[0]==S.user);
+  let me=S.user?"Tu n'as pas encore enregistré de pronostic.":"Choisis un pseudo dans l'onglet Jouer pour voir ta place.";
+  if(pos>=0){const pt=L[pos][1],rk=L.findIndex(x=>x[1]==pt)+1,ex=L.filter(x=>x[1]==pt).length>1;
+    me=`📍 Tu es <b>${rk==1?"1ᵉʳ":rk+"ᵉ"}${ex?" (ex æquo)":""}</b> sur ${L.length} · ${pt} pts${rk>1?` · à ${L[0][1]-pt} pt${L[0][1]-pt>1?"s":""} de la tête`:" 👑"}`}
+  const done=[1,2,3].filter(k=>S.data.results[k]);
+  let det="";
+  if(S.det){
+    if(!done.length)det=`<p class="leg">Le détail sera disponible après la phase 1.</p>`;
+    else{const ords=done.map(order),pi=ords.map(x=>Object.fromEntries(x.map((y,i)=>[y[0],i])));
+      det=`<div style="overflow-x:auto"><table class="tb"><thead><tr><th>Place</th>${done.map(k=>`<th>Après phase ${k}</th>`).join("")}</tr></thead><tbody>${L.map((_,i)=>`<tr><td>${i==0?"👑":i+1}</td>${ords.map((x,c)=>{const n=x[i][0],dl=c?pi[c-1][n]-i:0;return `<td class="${n==S.user?"me":""}">${esc(n)} <small>${x[i][1]}</small>${dl>0?` <em class="up">▲${dl}</em>`:dl<0?` <em class="dn">▼${-dl}</em>`:""}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="leg">La 1ʳᵉ ligne indique le joueur en tête après chaque phase. ▲▼ = places gagnées ou perdues depuis la phase précédente.</p>`}}
+  return `<section><h2>Classement</h2><p>${d?"Après la phase "+Math.min(d,3):"Avant le début de l'élection"}</p><div class="me-box">${me}</div><div class="pod">${o.map(k=>L[k]?`<div>${esc(L[k][0])}<div class="b" style="height:${40+130*h[k]*(L[k][1]/mx||.3)}px">${["🥇","🥈","🥉"][k]} ${L[k][1]}</div></div>`:"<div></div>").join("")}</div>${L.map((x,i)=>`<div class="row${x[0]==S.user?" mine":""}"><span>${i+1}. ${esc(x[0])}</span><b>${x[1]} pts</b></div>`).join("")}<button class="ghost" data-det="1">${S.det?"Masquer le détail":"Détail par phase"}</button>${det}</section>`}
 function res(){const r=S.data.results,t=["15 qualifiées","Top 5","Podium"],mk=!!S.user,me=S.data.players[S.user]||{};
   const leg=mk?`<p class="leg">✅ tu l'avais choisie · ➖ tu ne l'avais pas choisie · 🎯 bonne place (podium)</p>`:"";
   return `<section><h2>Résultats officiels</h2>${leg}${[1,2,3].map(p=>{const R=r[p],pk=me[p]||[];
@@ -146,6 +157,7 @@ document.addEventListener("click",async e=>{
   const pp=e.target.closest("[data-p]");if(pp){pop(+pp.dataset.p);return}
   const g=e.target.closest("[data-m]");if(g){S.m=+g.dataset.m;return render()}
   const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.det!==undefined){S.det=!S.det;return render()}
   if(t.dataset.v){S.v=t.dataset.v;return render()}
   if(t.dataset.t){S.tab=t.dataset.t;S.key="";return render()}
   if(t.id=="ok"){const v=$("#u").value.trim();if(v){S.user=v;localStorage.setItem("u",v);render()}return}
